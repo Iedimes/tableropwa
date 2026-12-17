@@ -13,10 +13,14 @@ class HistorialExport implements FromQuery, WithHeadings, WithMapping, ShouldAut
 {
     use Exportable;
 
-    public function __construct(string $idexp, string $serie)
+    protected string $idexp;
+
+    protected string $serie;
+
+    public function __construct(?string $idexp, ?string $serie)
     {
-        $this->idexp = $idexp;
-        $this->serie = $serie;
+        $this->idexp = (string) $idexp;
+        $this->serie = (string) $serie;
     }
 
     public function query()

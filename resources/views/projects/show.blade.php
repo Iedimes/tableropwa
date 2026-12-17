@@ -27,7 +27,7 @@
     <div class="row">
       <div class="col-xs-12">
         <h2 class="page-header">
-          <i class="fa fa-globe"></i> {{utf8_encode($project->SEOBProy) }}
+          <i class="fa fa-globe"></i> {{ mb_convert_encoding((string) $project->SEOBProy, 'UTF-8', 'ISO-8859-1') }}
           <a href="{!! action('HomeController@index', ['progid' => $progid,'dptoid' => $dptoid,'estadoid' => $estadoid,'page' => $page,'idtipo'=>'1','proyname' => $proyname,
               'satname' => $satname,'adminid' =>$adminid,'metaid' =>$metaid,'porcentajeid' =>$porcentajeid]) !!}">
                 <button type="button" class="btn btn-primary btn-sm  pull-right" style="margin-bottom:10px;"><i class="fa fa-mail-reply"></i>

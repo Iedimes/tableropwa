@@ -125,26 +125,27 @@ class MapsController extends Controller
         foreach ($projects as $key => $project) {
             try {
                 
+                $toUtf8 = static fn ($value): string => mb_convert_encoding((string) $value, 'UTF-8', 'ISO-8859-1');
                 $depto=$project->DptoId?$project->departamento->DptoNom:"";
                 $distrito=$project->CiuId?$project->distrito->CiuNom:"";
                 $avance =number_format($project->SEOBFisAva,0,'.','.');
                 $contentString = '<div id="content">'.
                 '<div id="siteNotice">'.
                 '</div>'.
-                '<h4 id="firstHeading" >'.utf8_encode($project->SEOBProy).'</h4>'.
+                '<h4 id="firstHeading" >'.$toUtf8($project->SEOBProy).'</h4>'.
                 '<div id="bodyContent">'.
-                '<p><b>SAT:</b> '.utf8_encode($project->SEOBEmpr).'<br>'.
-                '<b>Departamento:</b> '.utf8_encode($depto).'<br>'.
-                '<b>Distrito:</b> '.utf8_encode($distrito).'<br>'.
+                '<p><b>SAT:</b> '.$toUtf8($project->SEOBEmpr).'<br>'.
+                '<b>Departamento:</b> '.$toUtf8($depto).'<br>'.
+                '<b>Distrito:</b> '.$toUtf8($distrito).'<br>'.
                 '<b>Estado:</b> '.$project->SEOBEst.'<br>'.
                 '<b>Total Casas:</b> '.$project->SEOBViv.'<br>'.
                 '<b>Total Avance:</b> '.$avance.'%<br></p>'.
                 '<div class="progress-bar bg-success" style="width: '.$project->SEOBFisAva.'% "></div>'.
-                '<p>Resumen del Proyecto:'.'<a href="/home/'.$project->SEOBId.'">'.utf8_encode($project->SEOBProy).'</a>'.
+                '<p>Resumen del Proyecto:'.'<a href="/home/'.$project->SEOBId.'">'.$toUtf8($project->SEOBProy).'</a>'.
                 '</p>'.
                 '</div>'.
                 '</div>';
-                $latlong= $this->ToLL((int)$project->SEOBUtmY,(int)$project->SEOBUtmX,preg_replace("/[^0-9]/", '', $project->SEOBUtm1));
+                $latlong= $this->ToLL((int)$project->SEOBUtmY,(int)$project->SEOBUtmX,(int) preg_replace("/[^0-9]/", '', (string) $project->SEOBUtm1));
                 //$map = Mapper::map($latlong['lat'], $latlong['lon']);
                 //$map =  Mapper::marker($latlong['lat'], $latlong['lon'], ['draggable' => true, 'eventMouseOver' => 'console.log("mouse over");']);
                 $map =  Mapper::informationWindow($latlong['lat'], $latlong['lon'], $contentString, ['open' => false, 'maxWidth'=> 300, 'markers' => ['title' => $project->SEOBEmpr]]);

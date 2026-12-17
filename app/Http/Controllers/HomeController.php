@@ -149,7 +149,7 @@ class HomeController extends Controller
         //$project->SEOBUtmY
         //$this->ToLL(y,x,zone)
         try {
-            $latlong= $this->ToLL((int)$project->SEOBUtmY,(int)$project->SEOBUtmX,preg_replace("/[^0-9]/", '', $project->SEOBUtm1));
+            $latlong= $this->ToLL((int)$project->SEOBUtmY,(int)$project->SEOBUtmX,(int) preg_replace("/[^0-9]/", '', (string) $project->SEOBUtm1));
             $map = Mapper::map($latlong['lat'], $latlong['lon']);
         } catch (\Throwable $th) {
             $map = Mapper::map(0, 0);

@@ -15,6 +15,22 @@ class ProjectExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
 {
     use Exportable;
 
+    protected string $dptoid;
+
+    protected string $progid;
+
+    protected string $estadoid;
+
+    protected string $searchTerm;
+
+    protected string $searchTermsat;
+
+    protected string $admin;
+
+    protected string $meta;
+
+    protected string $porcentaje;
+
     public function __construct(string $progid, string $dptoid, string $estadoid, string $searchTerm,
     string $searchTermsat, string $admin, string $meta, string $porcentaje)
     {
@@ -111,16 +127,18 @@ class ProjectExport implements FromQuery, WithHeadings, WithMapping, ShouldAutoS
             "" => "Sin Definir",
         ];
 
+        $toUtf8 = static fn ($value): string => mb_convert_encoding((string) $value, 'UTF-8', 'ISO-8859-1');
+        $terrenoKey = rtrim($toUtf8($invoice->SEOBTerr));
+
         return [
-            rtrim(utf8_encode($invoice->SEOBProy)),
-            rtrim(utf8_encode($invoice->SEOBEmpr)),
+            rtrim($toUtf8($invoice->SEOBProy)),
+            rtrim($toUtf8($invoice->SEOBEmpr)),
             $invoice->SEOBViv,
-            $array[rtrim(utf8_encode($invoice->SEOBTerr))],
-            utf8_encode(rtrim($invoice->CiuId?$invoice->distrito->CiuNom:"")),
-            utf8_encode(rtrim($invoice->DptoId?$invoice->departamento->DptoNom:"")),
-            //rtrim($invoice->SEOBEst?$invoice->estado->name:""),
-            (isset($invoice->SEOBEst))?(rtrim($invoice->CiuId?$invoice->estado->name:"")):'N/A',
-            number_format($invoice->SEOBFisAva,0,'.','.').' %',
+            $array[$terrenoKey] ?? $terrenoKey,
+            $toUtf8(rtrim($invoice->CiuId ? ($invoice->distrito->CiuNom ?? '') : '')),
+            $toUtf8(rtrim($invoice->DptoId ? ($invoice->departamento->DptoNom ?? '') : '')),
+            (isset($invoice->SEOBEst)) ? (rtrim($invoice->CiuId ? ($invoice->estado->name ?? '') : '')) : 'N/A',
+            number_format((float) $invoice->SEOBFisAva, 0, '.', '.') . ' %',
 
         ];
     }

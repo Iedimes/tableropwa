@@ -11,9 +11,7 @@
 |
 */
 
-Route::get('/', function () {
-    return view('auth.login');
-});
+Route::view('/', 'auth.login');
 
 Auth::routes();
 
@@ -47,3 +45,7 @@ Route::get('/filtros', 'HomeController@index');
 //Route::get('/dashboard/v3', 'DashboardController@versionthree')->name('v3');
 
 Route::get('logout', '\App\Http\Controllers\Auth\LoginController@logout');
+
+Route::get('/manifest.json', 'PwaController@manifest')->name('laravelpwa.manifest');
+
+Route::get('/offline', 'PwaController@offline');

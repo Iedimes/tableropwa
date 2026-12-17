@@ -172,7 +172,7 @@ class GraficosController extends Controller
         $par = [];
         foreach ($casas as $key => $value) {
             array_push($arr,$value->total);
-            array_push($dto,utf8_encode(rtrim($value->DptoId?$value->departamento->DptoNom:"")));
+            array_push($dto,mb_convert_encoding(rtrim($value->DptoId?$value->departamento->DptoNom:""), 'UTF-8', 'ISO-8859-1'));
 
         }
 

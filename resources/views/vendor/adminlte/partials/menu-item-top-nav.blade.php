@@ -1,6 +1,6 @@
 @if (is_array($item))
-    <li class="{{ $item['top_nav_class'] }}">
-        <a href="{{ $item['href'] }}"
+    <li class="{{ $item['top_nav_class'] ?? ($item['class'] ?? '') }}">
+        <a href="{{ $item['href'] ?? '#' }}"
            @if (isset($item['submenu'])) class="dropdown-toggle" data-toggle="dropdown" @endif
            @if (isset($item['target'])) target="{{ $item['target'] }}" @endif
         >
@@ -22,8 +22,8 @@
                             <li class="dropdown-header">{{ $subitem }}</li>
                         @endif
                     @else
-                    <li class="{{ $subitem['top_nav_class'] }}">
-                        <a href="{{ $subitem['href'] }}">
+                    <li class="{{ $subitem['top_nav_class'] ?? ($subitem['class'] ?? '') }}">
+                        <a href="{{ $subitem['href'] ?? '#' }}">
                             <i class="fa fa-{{ isset($subitem['icon']) ? $subitem['icon'] : 'circle-o' }} {{ isset($subitem['icon_color']) ? 'text-' . $subitem['icon_color'] : '' }}"></i>
                             {{ $subitem['text'] }}
                             @if (isset($subitem['label']))

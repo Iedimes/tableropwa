@@ -35,14 +35,15 @@ class ViviendaController extends Controller
             //array_push($dto,utf8_encode(rtrim($value->DptoId?$value->departamento->DptoNom:"")));
            //var_dump($value->DptoId?$value->departamento->latitud:"");
             //$planif+=$value->TabGer01VivPla;
+            $dptoNom = mb_convert_encoding(rtrim($value->DptoId ? ($value->departamento->DptoNom ?? '') : ''), 'UTF-8', 'ISO-8859-1');
             $contentString = '<div id="content" style="
             text-align:center;
             color:black
             
-            "><b>'.utf8_encode(rtrim($value->DptoId?$value->departamento->DptoNom:"")).'</b><br>'.
+            "><b>'.$dptoNom.'</b><br>'.
             $value->total.' casas</div>';
-            $map =  Mapper::informationWindow($value->DptoId?$value->departamento->latitud:"", $value->DptoId?$value->departamento->longitud:"", $contentString, 
-            ['open' => true, 'maxWidth'=> 300, 'markers' => ['title' => utf8_encode(rtrim($value->DptoId?$value->departamento->DptoNom:""))]]);
+            $map = Mapper::informationWindow((float) ($value->DptoId ? ($value->departamento->latitud ?? 0) : 0), (float) ($value->DptoId ? ($value->departamento->longitud ?? 0) : 0), $contentString, 
+            ['open' => true, 'maxWidth'=> 300, 'markers' => ['title' => $dptoNom]]);
         }
 
         array_pop($arr);
