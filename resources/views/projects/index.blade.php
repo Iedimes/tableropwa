@@ -257,6 +257,7 @@
                     <th>Ubicación</th>
                     <th style="text-align:center;">Estado</th>
                     <th>Avance Físico</th>
+                    <th style="text-align:center;">Ficha</th>
                 </tr>
             </thead>
             <tbody>
@@ -264,7 +265,8 @@
                     @php
                         $proyNombre = mb_convert_encoding((string) $project->SEOBProy, 'UTF-8', 'ISO-8859-1');
                         $satNombre  = mb_convert_encoding((string) $project->SEOBEmpr, 'UTF-8', 'ISO-8859-1');
-                        $expRaw     = (string) $project->SEOBNroExp;
+                        $expRaw     = trim((string) $project->SEOBNroExp);
+                        $hasExp     = $expRaw !== '' && $expRaw !== '0';
                         $expFmt     = strlen($expRaw) > 2 ? (substr($expRaw, 0, -2) . '-' . substr($expRaw, -2)) : $expRaw;
                         $terrenoKey = rtrim((string) $project->SEOBTerr);
                         $terrenoNom = $terrenosMap[$terrenoKey] ?? ($terrenoKey !== '' ? $terrenoKey : 'Sin Definir');
@@ -277,14 +279,20 @@
                     @endphp
                     <tr>
                         <td style="text-align:center;">
-                            <a class="muvh-exp-badge"
-                               href="{!! action('HomeController@showexp', array_merge($filterParams, ['id' => $project->SEOBId, 'NroExpS' => $project->SEOBNroExpS, 'idexp' => $project->SEOBNroExp])) !!}">
-                                <i class="fa fa-folder-open-o"></i>
-                                <span>{{ $expFmt }}</span>
-                            </a>
+                            @if($hasExp)
+                                <a class="muvh-exp-badge"
+                                   title="Ver historial del expediente {{ $expFmt }}"
+                                   href="{!! action('HomeController@showexp', array_merge($filterParams, ['id' => $project->SEOBId, 'NroExpS' => $project->SEOBNroExpS, 'idexp' => $project->SEOBNroExp])) !!}">
+                                    <i class="fa fa-folder-open-o"></i>
+                                    <span>{{ $expFmt }}</span>
+                                </a>
+                            @else
+                                <span class="muvh-pill neutral" title="Proyecto sin número de expediente">Sin exp.</span>
+                            @endif
                         </td>
                         <td style="min-width:240px;">
                             <a class="muvh-project-link"
+                               title="Ver ficha completa del proyecto"
                                href="{!! action('HomeController@show', array_merge($filterParams, ['id' => $project->SEOBId])) !!}">
                                 {{ $proyNombre }}
                             </a>
@@ -335,10 +343,17 @@
                                 <div class="muvh-progress-fill {{ $avanceTone }}" style="width: {{ $avanceClamped }}%;"></div>
                             </div>
                         </td>
+                        <td style="text-align:center;">
+                            <a class="muvh-btn muvh-btn-secondary" style="padding:5px 10px; font-size:12px;"
+                               href="{!! action('HomeController@show', array_merge($filterParams, ['id' => $project->SEOBId])) !!}">
+                                <i class="fa fa-eye"></i>
+                                <span>Ver</span>
+                            </a>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="10">
+                        <td colspan="11">
                             <div class="muvh-empty-state">
                                 <i class="fa fa-search"></i>
                                 <div style="font-weight:700; color:var(--muvh-text); margin-bottom:4px;">No se encontraron proyectos</div>

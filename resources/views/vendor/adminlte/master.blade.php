@@ -33,7 +33,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- MUVH Modern Design System -->
-    <link rel="stylesheet" href="{{ asset('css/muvh-modern.css') }}?v=2">
+    <link rel="stylesheet" href="{{ asset('css/muvh-modern.css') }}?v=3">
 
     @laravelPWA
 </head>

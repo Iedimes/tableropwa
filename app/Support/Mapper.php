@@ -64,7 +64,8 @@ class Mapper
 
         $apiKey = (string) config('googlmapper.key', '');
         $zoom = (int) (self::$options['zoom'] ?? config('googlmapper.zoom', 7));
-        $mapId = 'map-canvas-' . ($item ?? 0);
+        $idSuffix = $item ?? 0;
+        $mapId = 'map-canvas-' . $idSuffix;
         $centerJson = json_encode(self::$center, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
         $markersJson = json_encode(self::$markers, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
         $keyQuery = $apiKey !== '' ? 'key=' . urlencode($apiKey) . '&' : '';
@@ -72,7 +73,7 @@ class Mapper
         return <<<HTML
 <div id="{$mapId}" style="width: 100%; height: 100%; margin: 0; padding: 0;"></div>
 <script type="text/javascript">
-function initGooglMapper_{$item}() {
+function initGooglMapper_{$idSuffix}() {
     var center = {$centerJson};
     var markers = {$markersJson};
     var map = new google.maps.Map(document.getElementById('{$mapId}'), {
@@ -97,7 +98,7 @@ function initGooglMapper_{$item}() {
     });
 }
 </script>
-<script async defer src="https://maps.googleapis.com/maps/api/js?{$keyQuery}callback=initGooglMapper_{$item}"></script>
+<script async defer src="https://maps.googleapis.com/maps/api/js?{$keyQuery}callback=initGooglMapper_{$idSuffix}"></script>
 HTML;
     }
 }

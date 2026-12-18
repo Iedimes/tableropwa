@@ -4,10 +4,12 @@
 @php
     $proyNombre = mb_convert_encoding((string) $project->SEOBProy, 'UTF-8', 'ISO-8859-1');
     $satNombre  = mb_convert_encoding((string) $project->SEOBEmpr, 'UTF-8', 'ISO-8859-1');
-    $expRaw     = (string) $project->SEOBNroExp;
+    $expRaw     = trim((string) $project->SEOBNroExp);
+    $hasExp     = $expRaw !== '' && $expRaw !== '0';
     $expFmt     = strlen($expRaw) > 2 ? (substr($expRaw, 0, -2) . '-' . substr($expRaw, -2)) : $expRaw;
     $deptoNom   = $project->DptoId ? ($project->departamento->DptoNom ?? '') : '';
     $distritoNom = $project->CiuId ? ($project->distrito->CiuNom ?? '') : '';
+    $estadoNom  = $project->SEOBEst ? ($project->estado->name ?? $project->SEOBEst) : 'N/A';
     $avanceVal  = (float) $project->SEOBFisAva;
     $avanceClamped = max(0, min(100, $avanceVal));
     $avanceTone = $avanceVal >= 70 ? 'success' : ($avanceVal >= 41 ? 'warning' : 'danger');
@@ -46,11 +48,13 @@
     </div>
 
     <div class="muvh-header-actions">
-        <a href="{!! action('HomeController@showexp', array_merge($backParams, ['id' => $project->SEOBId, 'NroExpS' => $project->SEOBNroExpS, 'idexp' => $project->SEOBNroExp])) !!}"
-           class="muvh-btn muvh-btn-primary">
-            <i class="fa fa-folder-open-o"></i>
-            <span>Ver Expediente {{ $expFmt }}</span>
-        </a>
+        @if($hasExp)
+            <a href="{!! action('HomeController@showexp', array_merge($backParams, ['id' => $project->SEOBId, 'NroExpS' => $project->SEOBNroExpS, 'idexp' => $project->SEOBNroExp])) !!}"
+               class="muvh-btn muvh-btn-primary">
+                <i class="fa fa-folder-open-o"></i>
+                <span>Ver Expediente {{ $expFmt }}</span>
+            </a>
+        @endif
         <a href="{!! action('HomeController@index', $backParams) !!}" class="muvh-btn muvh-btn-secondary">
             <i class="fa fa-arrow-left"></i>
             <span>Volver</span>
@@ -106,10 +110,14 @@
                 <div class="muvh-meta-item">
                     <div class="muvh-meta-label"><i class="fa fa-folder-o"></i> Expediente</div>
                     <div class="muvh-meta-value">
-                        <a class="muvh-exp-badge"
-                           href="{!! action('HomeController@showexp', array_merge($backParams, ['id' => $project->SEOBId, 'NroExpS' => $project->SEOBNroExpS, 'idexp' => $project->SEOBNroExp])) !!}">
-                            {{ $expFmt }}
-                        </a>
+                        @if($hasExp)
+                            <a class="muvh-exp-badge"
+                               href="{!! action('HomeController@showexp', array_merge($backParams, ['id' => $project->SEOBId, 'NroExpS' => $project->SEOBNroExpS, 'idexp' => $project->SEOBNroExp])) !!}">
+                                {{ $expFmt }}
+                            </a>
+                        @else
+                            <span class="muvh-pill neutral">Sin expediente</span>
+                        @endif
                     </div>
                 </div>
 
@@ -121,7 +129,7 @@
                 <div class="muvh-meta-item full">
                     <div class="muvh-meta-label"><i class="fa fa-flag-o"></i> Estado</div>
                     <div class="muvh-meta-value">
-                        <span class="muvh-pill blue">{{ $project->SEOBEst }}</span>
+                        <span class="muvh-pill blue">{{ $estadoNom }}</span>
                     </div>
                 </div>
             </div>
