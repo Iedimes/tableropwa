@@ -1,124 +1,184 @@
 @extends('adminlte::page')
 
-@section('titulo')
-<div class="col-sm-6">
-        <h1>Resumen Proyecto</h1>
-</div>
-@endsection
-
-@section('breadcrumb')
-<div class="col-sm-6">
-    <ol class="breadcrumb float-sm-right">
-        <li class="breadcrumb-item"><a href="#">Inicio</a></li>
-        <li class="breadcrumb-item">
-          <a href="{!! action('HomeController@index', ['progid' => $progid,'dptoid' => $dptoid,'estadoid' => $estadoid,'page' => $page,'idtipo'=>'1','proyname' => $proyname,
-          'satname' => $satname,'adminid' =>$adminid,'metaid' =>$metaid,'porcentajeid' =>$porcentajeid]) !!}">
-            Proyectos
-          </a>
-        </li>
-        <li class="breadcrumb-item active">{{substr($project->SEOBProy,0,50) }}</li>
-    </ol>
-</div>
-@endsection
-
 @section('content')
+@php
+    $proyNombre = mb_convert_encoding((string) $project->SEOBProy, 'UTF-8', 'ISO-8859-1');
+    $satNombre  = mb_convert_encoding((string) $project->SEOBEmpr, 'UTF-8', 'ISO-8859-1');
+    $expRaw     = (string) $project->SEOBNroExp;
+    $expFmt     = strlen($expRaw) > 2 ? (substr($expRaw, 0, -2) . '-' . substr($expRaw, -2)) : $expRaw;
+    $deptoNom   = $project->DptoId ? ($project->departamento->DptoNom ?? '') : '';
+    $distritoNom = $project->CiuId ? ($project->distrito->CiuNom ?? '') : '';
+    $avanceVal  = (float) $project->SEOBFisAva;
+    $avanceClamped = max(0, min(100, $avanceVal));
+    $avanceTone = $avanceVal >= 70 ? 'success' : ($avanceVal >= 41 ? 'warning' : 'danger');
 
-<section class="invoice">
-    <div class="row">
-      <div class="col-xs-12">
-        <h2 class="page-header">
-          <i class="fa fa-globe"></i> {{ mb_convert_encoding((string) $project->SEOBProy, 'UTF-8', 'ISO-8859-1') }}
-          <a href="{!! action('HomeController@index', ['progid' => $progid,'dptoid' => $dptoid,'estadoid' => $estadoid,'page' => $page,'idtipo'=>'1','proyname' => $proyname,
-              'satname' => $satname,'adminid' =>$adminid,'metaid' =>$metaid,'porcentajeid' =>$porcentajeid]) !!}">
-                <button type="button" class="btn btn-primary btn-sm  pull-right" style="margin-bottom:10px;"><i class="fa fa-mail-reply"></i>
-                  <strong>Volver</strong> 
-                </button>
-              </a>
-          
-        <!--  <small class="pull-right"><strong><a href="{!! action('HomeController@index', ['progid' => $progid,'dptoid' => $dptoid,'estadoid' => $estadoid,'page' => $page,'idtipo'=>'1','proyname' => $proyname,
-              'satname' => $satname,'adminid' =>$adminid,'metaid' =>$metaid,'porcentajeid' =>$porcentajeid]) !!}">
-                Volver
-              </a></strong></small> -->
-        </h2>
-      </div>
-      <!-- /.col -->
+    $backParams = [
+        'progid'       => $progid,
+        'dptoid'       => $dptoid,
+        'estadoid'     => $estadoid,
+        'page'         => $page,
+        'idtipo'       => '1',
+        'proyname'     => $proyname,
+        'satname'      => $satname,
+        'adminid'      => $adminid,
+        'metaid'       => $metaid,
+        'porcentajeid' => $porcentajeid,
+    ];
+
+    $obsCount = is_countable($observaciones) ? count($observaciones) : 0;
+    $obsFonavisCount = ($project->SEOBPtoNro && is_countable($observacionesfonavis)) ? count($observacionesfonavis) : 0;
+@endphp
+
+<!-- Page Header -->
+<div class="muvh-page-header">
+    <div>
+        <div class="muvh-breadcrumb">
+            <a href="{!! action('HomeController@index', $backParams) !!}">
+                <i class="fa fa-home"></i> Proyectos
+            </a>
+            <span class="muvh-breadcrumb-sep">/</span>
+            <span>{{ mb_substr($proyNombre, 0, 60) }}</span>
+        </div>
+        <h1 class="muvh-page-title">{{ $proyNombre }}</h1>
+        <p class="muvh-page-subtitle">
+            <i class="fa fa-building-o"></i> {{ $satNombre }}
+        </p>
     </div>
-    <div class="row invoice-info">
-        <div class="col-md-4 invoice-col">
-          <address>
-              SAT: {{$project->SEOBEmpr}}<br>
-              Departamento: {!! $project->DptoId?$project->departamento->DptoNom:"" !!}<br>
-              Distrito: {!! $project->CiuId?$project->distrito->CiuNom:"" !!}<br>
-              Expediente: <a href="{!! action('HomeController@showexp', ['id'=>$project->SEOBId,'NroExpS'=>$project->SEOBNroExpS,'idexp'=>$project->SEOBNroExp,'progid' => $progid
-                  ,'dptoid' => $dptoid,'estadoid' => $estadoid,'page' => $page,'idtipo'=>'1','proyname' => $proyname,
-    'satname' => $satname,'adminid' =>$adminid,'metaid' =>$metaid,'porcentajeid' =>$porcentajeid]) !!}">{{(substr($project->SEOBNroExp,0,-2)).'-'.(substr($project->SEOBNroExp,-2))}}</a><br>
-              Estado: {!! $project->SEOBEst !!}<br>
-              Total Casas: {{$project->SEOBViv}}<br>
-              Total Avance: {!! number_format($project->SEOBFisAva,0,'.','.')  !!}%<br>
-              Avance: <div class="progress progress-lg" >
-                        @if ($project->SEOBFisAva >= 70)
-                        <div class="progress-bar bg-success" style="width: {{ $project->SEOBFisAva}}% "></div>
-                        @endif
 
-                        @if ($project->SEOBFisAva <= 40)
-                        <div class="progress-bar bg-danger" style="width: {{ $project->SEOBFisAva}}%"></div>
-                        @endif
+    <div class="muvh-header-actions">
+        <a href="{!! action('HomeController@showexp', array_merge($backParams, ['id' => $project->SEOBId, 'NroExpS' => $project->SEOBNroExpS, 'idexp' => $project->SEOBNroExp])) !!}"
+           class="muvh-btn muvh-btn-primary">
+            <i class="fa fa-folder-open-o"></i>
+            <span>Ver Expediente {{ $expFmt }}</span>
+        </a>
+        <a href="{!! action('HomeController@index', $backParams) !!}" class="muvh-btn muvh-btn-secondary">
+            <i class="fa fa-arrow-left"></i>
+            <span>Volver</span>
+        </a>
+    </div>
+</div>
 
-                        @if ($project->SEOBFisAva >= 41 && $project->SEOBFisAva <= 69)
-                        <div class="progress-bar bg-warning" style="width: {{ $project->SEOBFisAva}}%"></div>
-                        @endif
-                      </div>
-          </address>
-          
+<!-- Main 2-Column Detail Grid -->
+<div class="muvh-detail-grid">
+    <!-- Left: Metadata & Progress -->
+    <div class="muvh-card" style="margin-bottom:0;">
+        <div class="muvh-card-header">
+            <h2 class="muvh-card-title">
+                <i class="fa fa-info-circle"></i>
+                <span>Ficha del Proyecto</span>
+            </h2>
+            <span class="muvh-pill {{ $avanceTone }} tabular-nums">
+                Avance {{ number_format($avanceVal, 0, '.', '.') }}%
+            </span>
         </div>
-        <!-- /.col -->
-        
-        <!-- /.col -->
-        <div class="col-md-8 invoice-col">
-
-            <div style="width: 100%; height: 180px;">
-                            {!! Mapper::render() !!}
-                        </div>
-        </div>
-        <!-- /.col -->
-      </div>
-      
-      <div class="row">
-          <div class="col-md-12">
-              <div class="card">
-                <div class="card-header p-2">
-                  <ul class="nav nav-pills">
-                    <li class="nav-item active"><a class="nav-link" href="#activity" data-toggle="tab">Observaciones</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#timeline" data-toggle="tab">Observaciones Fonavis</a></li>
-                  </ul>
-                </div><!-- /.card-header -->
-                <div class="card-body">
-                  <div class="tab-content">
-                    <div class="active tab-pane" id="activity">
-                      @include('projects.tabs.observaciones')
-                    </div>
-                    <!-- /.tab-pane -->
-                    <div class="tab-pane" id="timeline">
-                      @if($project->SEOBPtoNro)
-                        @include('projects.tabs.observacionesfonavis')
-                      @endif
-        
-                    </div>
-                    <!-- /.tab-pane -->
-        
-                    <div class="tab-pane" id="settings">
-                      
-                    </div>
-                    <!-- /.tab-pane -->
-                  </div>
-                  <!-- /.tab-content -->
-                </div><!-- /.card-body -->
-              </div>
-              <!-- /.nav-tabs-custom -->
+        <div class="muvh-card-body">
+            <!-- Prominent Progress Bar -->
+            <div style="margin-bottom:18px; padding:14px 16px; border-radius:10px; background:#f8fafc; border:1px solid var(--muvh-border);">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--muvh-text-muted);">
+                        Avance Físico de Obra
+                    </span>
+                    <strong class="tabular-nums" style="font-size:18px; color:var(--muvh-text);">
+                        {{ number_format($avanceVal, 0, '.', '.') }}%
+                    </strong>
+                </div>
+                <div class="muvh-progress-track" style="height:10px; margin-top:0;">
+                    <div class="muvh-progress-fill {{ $avanceTone }}" style="width: {{ $avanceClamped }}%;"></div>
+                </div>
             </div>
-      </div>
-</section>
 
-  
+            <div class="muvh-meta-list">
+                <div class="muvh-meta-item full">
+                    <div class="muvh-meta-label"><i class="fa fa-building-o"></i> SAT / Empresa</div>
+                    <div class="muvh-meta-value">{{ $satNombre }}</div>
+                </div>
 
+                <div class="muvh-meta-item">
+                    <div class="muvh-meta-label"><i class="fa fa-map-o"></i> Departamento</div>
+                    <div class="muvh-meta-value">{{ $deptoNom !== '' ? $deptoNom : '—' }}</div>
+                </div>
+
+                <div class="muvh-meta-item">
+                    <div class="muvh-meta-label"><i class="fa fa-map-marker"></i> Distrito</div>
+                    <div class="muvh-meta-value">{{ $distritoNom !== '' ? $distritoNom : '—' }}</div>
+                </div>
+
+                <div class="muvh-meta-item">
+                    <div class="muvh-meta-label"><i class="fa fa-folder-o"></i> Expediente</div>
+                    <div class="muvh-meta-value">
+                        <a class="muvh-exp-badge"
+                           href="{!! action('HomeController@showexp', array_merge($backParams, ['id' => $project->SEOBId, 'NroExpS' => $project->SEOBNroExpS, 'idexp' => $project->SEOBNroExp])) !!}">
+                            {{ $expFmt }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="muvh-meta-item">
+                    <div class="muvh-meta-label"><i class="fa fa-home"></i> Total Viviendas</div>
+                    <div class="muvh-meta-value tabular-nums">{{ $project->SEOBViv }}</div>
+                </div>
+
+                <div class="muvh-meta-item full">
+                    <div class="muvh-meta-label"><i class="fa fa-flag-o"></i> Estado</div>
+                    <div class="muvh-meta-value">
+                        <span class="muvh-pill blue">{{ $project->SEOBEst }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Map Card -->
+    <div class="muvh-card" style="margin-bottom:0; display:flex; flex-direction:column;">
+        <div class="muvh-card-header">
+            <h2 class="muvh-card-title">
+                <i class="fa fa-map-marker"></i>
+                <span>Ubicación Geográfica</span>
+            </h2>
+            <span class="muvh-pill neutral">Google Maps</span>
+        </div>
+        <div class="muvh-card-body" style="flex:1; display:flex; flex-direction:column;">
+            <div class="muvh-map-box" style="flex:1; min-height:320px;">
+                {!! Mapper::render() !!}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Observaciones Tabs -->
+<div class="muvh-card">
+    <ul class="muvh-tabs">
+        <li class="active">
+            <a href="#activity" data-toggle="tab">
+                <i class="fa fa-comments-o"></i>
+                <span>Observaciones</span>
+                <span class="muvh-tab-count tabular-nums">{{ $obsCount }}</span>
+            </a>
+        </li>
+        <li>
+            <a href="#timeline" data-toggle="tab">
+                <i class="fa fa-commenting-o"></i>
+                <span>Observaciones Fonavis</span>
+                <span class="muvh-tab-count tabular-nums">{{ $obsFonavisCount }}</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="active tab-pane" id="activity">
+            @include('projects.tabs.observaciones')
+        </div>
+        <div class="tab-pane" id="timeline">
+            @if($project->SEOBPtoNro)
+                @include('projects.tabs.observacionesfonavis')
+            @else
+                <div class="muvh-empty-state">
+                    <i class="fa fa-inbox"></i>
+                    <div style="font-weight:700; color:var(--muvh-text); margin-bottom:4px;">Sin observaciones Fonavis</div>
+                    <div>Este proyecto no posee número de seguimiento Fonavis asociado.</div>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
 @endsection

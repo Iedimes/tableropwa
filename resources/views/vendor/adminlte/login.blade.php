@@ -1,76 +1,108 @@
 @extends('adminlte::master')
 
 @section('adminlte_css')
-    <link rel="stylesheet" href="{{ asset('vendor/adminlte/plugins/iCheck/square/blue.css') }}">
-    <link rel="stylesheet" href="{{ asset('vendor/adminlte/css/auth.css') }}">
     @yield('css')
 @stop
 
-@section('body_class', 'login-page')
+@section('body_class', 'muvh-auth-body')
 
 @section('body')
-    <div class="login-box">
-        <div class="login-logo">
-            <a href="{{ url(config('adminlte.dashboard_url', 'home')) }}">{!! config('adminlte.logo', '<b>Admin</b>LTE') !!}</a>
-        </div>
-        <!-- /.login-logo -->
-        <div class="login-box-body">
-            <p class="login-box-msg">{{ trans('adminlte::adminlte.login_message') }}</p>
-            <form action="{{ url(config('adminlte.login_url', 'login')) }}" method="post">
-                {!! csrf_field() !!}
+    <div class="muvh-auth-layout">
+        <section class="muvh-auth-hero">
+            <div class="muvh-brand">
+                <span class="muvh-brand-mark">
+                    <i class="fa fa-building-o"></i>
+                </span>
+                <span class="muvh-brand-text">
+                    <span class="muvh-brand-title">Tablero MUVH</span>
+                    <span class="muvh-brand-sub">Ministerio de Urbanismo, Vivienda y Hábitat</span>
+                </span>
+            </div>
 
-                <div class="form-group has-feedback {{ $errors->has('email') ? 'has-error' : '' }}">
-                    <input type="email" name="email" class="form-control" value="{{ old('email') }}"
-                           placeholder="{{ trans('adminlte::adminlte.email') }}">
-                    <span class="glyphicon glyphicon-envelope form-control-feedback"></span>
-                    @if ($errors->has('email'))
-                        <span class="help-block">
-                            <strong>{{ $errors->first('email') }}</strong>
-                        </span>
-                    @endif
+            <div>
+                <span class="muvh-auth-badge">
+                    <i class="fa fa-line-chart"></i> Gestión Ejecutiva
+                </span>
+                <h1>Seguimiento integral de obras y expedientes</h1>
+                <p>
+                    Monitoreá el avance físico de proyectos habitacionales, consultá el historial de expedientes
+                    y exportá reportes gerenciales en tiempo real.
+                </p>
+
+                <div class="muvh-auth-features">
+                    <div class="muvh-auth-feature">
+                        <i class="fa fa-filter"></i>
+                        <span>Filtros combinados por programa y departamento</span>
+                    </div>
+                    <div class="muvh-auth-feature">
+                        <i class="fa fa-map-marker"></i>
+                        <span>Geolocalización de proyectos habitacionales</span>
+                    </div>
+                    <div class="muvh-auth-feature">
+                        <i class="fa fa-folder-open-o"></i>
+                        <span>Trazabilidad completa de expedientes</span>
+                    </div>
+                    <div class="muvh-auth-feature">
+                        <i class="fa fa-file-excel-o"></i>
+                        <span>Exportación directa a Excel (.xlsx)</span>
+                    </div>
                 </div>
-                <div class="form-group has-feedback {{ $errors->has('password') ? 'has-error' : '' }}">
-                    <input type="password" name="password" class="form-control"
-                           placeholder="{{ trans('adminlte::adminlte.password') }}">
-                    <span class="glyphicon glyphicon-lock form-control-feedback"></span>
-                    @if ($errors->has('password'))
-                        <span class="help-block">
-                            <strong>{{ $errors->first('password') }}</strong>
-                        </span>
-                    @endif
-                </div>
-                <div class="row">
-                    <div class="col-xs-8">
-                        <div class="checkbox icheck">
-                            <label>
-                                <input type="checkbox" name="remember"> {{ trans('adminlte::adminlte.remember_me') }}
-                            </label>
+            </div>
+
+            <div style="font-size:12.5px; color:#94a3b8;">
+                República del Paraguay · Tablero Gerencial MUVH
+            </div>
+        </section>
+
+        <section class="muvh-auth-panel">
+            <div class="muvh-auth-card">
+                <h2>Iniciar sesión</h2>
+                <p class="muvh-auth-desc">Ingresá tus credenciales institucionales para acceder al tablero.</p>
+
+                <form action="{{ url(config('adminlte.login_url', 'login')) }}" method="post">
+                    {!! csrf_field() !!}
+
+                    <div class="muvh-input-group {{ $errors->has('email') ? 'has-error' : '' }}">
+                        <label for="email">{{ trans('adminlte::adminlte.email') }}</label>
+                        <div class="muvh-input-wrap">
+                            <i class="fa fa-envelope-o muvh-input-icon"></i>
+                            <input id="email" type="email" name="email" value="{{ old('email') }}"
+                                   placeholder="usuario@muvh.gov.py" required autofocus>
                         </div>
+                        @if ($errors->has('email'))
+                            <span class="muvh-error-text">{{ $errors->first('email') }}</span>
+                        @endif
                     </div>
-                    <!-- /.col -->
-                    <div class="col-xs-4">
-                        <button type="submit"
-                                class="btn btn-primary btn-block btn-flat">{{ trans('adminlte::adminlte.sign_in') }}</button>
-                    </div>
-                    <!-- /.col -->
-                </div>
-            </form>
 
-        </div>
-        <!-- /.login-box-body -->
-    </div><!-- /.login-box -->
+                    <div class="muvh-input-group {{ $errors->has('password') ? 'has-error' : '' }}">
+                        <label for="password">{{ trans('adminlte::adminlte.password') }}</label>
+                        <div class="muvh-input-wrap">
+                            <i class="fa fa-lock muvh-input-icon"></i>
+                            <input id="password" type="password" name="password"
+                                   placeholder="••••••••" required>
+                        </div>
+                        @if ($errors->has('password'))
+                            <span class="muvh-error-text">{{ $errors->first('password') }}</span>
+                        @endif
+                    </div>
+
+                    <div class="muvh-remember-row">
+                        <label>
+                            <input type="checkbox" name="remember" {{ old('remember') ? 'checked' : '' }}>
+                            <span>{{ trans('adminlte::adminlte.remember_me') }}</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="muvh-btn muvh-btn-primary muvh-btn-auth">
+                        <i class="fa fa-sign-in"></i>
+                        <span>{{ trans('adminlte::adminlte.sign_in') }}</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+    </div>
 @stop
 
 @section('adminlte_js')
-    <script src="{{ asset('vendor/adminlte/plugins/iCheck/icheck.min.js') }}"></script>
-    <script>
-        $(function () {
-            $('input').iCheck({
-                checkboxClass: 'icheckbox_square-blue',
-                radioClass: 'iradio_square-blue',
-                increaseArea: '20%' // optional
-            });
-        });
-    </script>
     @yield('js')
 @stop

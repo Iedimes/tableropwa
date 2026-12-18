@@ -116,6 +116,19 @@ class HomeController extends Controller
         }
 
 
+        $totalViviendas = 0;
+        $promedioAvance = 0.0;
+        $proyectosAvanzados = 0;
+
+        try {
+            $statsQuery = clone $projects;
+            $totalViviendas = (int) (clone $statsQuery)->sum('SEOBViv');
+            $promedioAvance = round((float) (clone $statsQuery)->avg('SEOBFisAva'), 1);
+            $proyectosAvanzados = (int) (clone $statsQuery)->where('SEOBFisAva', '>=', 70)->count();
+        } catch (\Throwable $th) {
+            // Keep safe defaults if aggregate query fails
+        }
+
         $projects = $projects->paginate(10);
         $progid=$request->input('progid');
         $dptoid=$request->input('dptoid');
@@ -128,7 +141,7 @@ class HomeController extends Controller
         $metaid=$request->input('metaid');
         $porcentajeid=$request->input('porcentajeid');
 
-        return view('projects.index',compact('projects','adminid','porcentajeid','administracion','metaid','programas','progid','departamentos','dptoid','estados','estadoid','page','expnro','proyname','satname','metas'));
+        return view('projects.index',compact('projects','totalViviendas','promedioAvance','proyectosAvanzados','adminid','porcentajeid','administracion','metaid','programas','progid','departamentos','dptoid','estados','estadoid','page','expnro','proyname','satname','metas'));
     }
 
     public function show($id,Request $request)

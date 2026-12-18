@@ -1,104 +1,144 @@
 @extends('adminlte::page')
 
-@section('titulo')
-<div class="col-sm-6">
-        <h1>Detalle Expediente</h1>
-</div>
-@endsection
-
-@section('breadcrumb')
-<div class="col-sm-6">
-    <ol class="breadcrumb float-sm-right">
-        <li class="breadcrumb-item"><a href="#">Inicio</a></li>
-        <li class="breadcrumb-item">
-          <a href="{!! action('HomeController@index', ['progid' => $progid,'dptoid' => $dptoid,'estadoid' => $estadoid,'page' => $page,'idtipo'=>'1','proyname' => $proyname,'satname' => $satname]) !!}">
-            Proyectos
-          </a>
-        </li>
-        <li class="breadcrumb-item active">Exp</li>
-    </ol>
-</div>
-@endsection
-
 @section('content')
-<section class="invoice">
-    <div class="row">
-        <div class="col-xs-12">
-          <h2 class="page-header">
-            <i class="fa fa-globe"></i> Expediente N° {{(substr($expediente->NroExp,0,-2)).'-'.(substr($expediente->NroExp,-2))}} Serie: {!! $expediente->NroExpS !!}
-            <a href="{!! action('HomeController@show', ['id'=>$proy,'idexp'=>$expediente->NroExp,'progid' => $progid,'dptoid' => $dptoid,'estadoid' => $estadoid,'page' => $page,'idtipo'=>'1','proyname' => $proyname,'satname' => $satname,'adminid' =>$adminid,'metaid' =>$metaid,'porcentajeid' =>$porcentajeid]) !!}">
-                <button type="button" class="btn btn-primary btn-sm  pull-right" style="margin-bottom:10px;"><i class="fa fa-mail-reply"></i>
-                  <strong>Volver</strong> 
-                </button>
-              </a>
-          </h2>
+@php
+    $expRaw = (string) ($expediente->NroExp ?? '');
+    $expFmt = strlen($expRaw) > 2 ? (substr($expRaw, 0, -2) . '-' . substr($expRaw, -2)) : $expRaw;
+    $expSerie = $expediente->NroExpS ?? '';
+    $historialCount = is_countable($historial) ? count($historial) : 0;
+
+    $indexParams = [
+        'progid'   => $progid,
+        'dptoid'   => $dptoid,
+        'estadoid' => $estadoid,
+        'page'     => $page,
+        'idtipo'   => '1',
+        'proyname' => $proyname,
+        'satname'  => $satname,
+    ];
+
+    $projectParams = array_merge($indexParams, [
+        'id'           => $proy,
+        'idexp'        => $expRaw,
+        'adminid'      => $adminid,
+        'metaid'       => $metaid,
+        'porcentajeid' => $porcentajeid,
+    ]);
+@endphp
+
+<!-- Page Header -->
+<div class="muvh-page-header">
+    <div>
+        <div class="muvh-breadcrumb">
+            <a href="{!! action('HomeController@index', $indexParams) !!}">
+                <i class="fa fa-home"></i> Proyectos
+            </a>
+            <span class="muvh-breadcrumb-sep">/</span>
+            <a href="{!! action('HomeController@show', $projectParams) !!}">Proyecto</a>
+            <span class="muvh-breadcrumb-sep">/</span>
+            <span>Expediente {{ $expFmt }}</span>
         </div>
-        <!-- /.col -->
-      </div>
-
-      <div class="row invoice-info">
-          <div class="col-md-6 invoice-col">
-            <address>
-                Solicitante: {!! $expediente->NroExpsol !!}<br>
-                Solicitud: {!! $expediente->NroExpCon !!}<br>
-            </address>
-            
-          </div>
-          <!-- /.col -->
-          
-          <!-- /.col -->
-          <div class="col-md-6 invoice-col">
-              <address>
-              Recibido por: {!! $expediente->NUsuNombre !!}<br>
-              Fecha de Solicitud: {!! date('d/m/Y H:i', strtotime($expediente->NroExpFch)) !!}<br>
-              Tipo Expediente: {!! $expediente->TexCod?$expediente->tiposol->TexDes:"" !!}<br>
-              </address>
-          </div>
-          <!-- /.col -->
-        </div>
-        <a href="{!! action('HomeController@csvhistorial', ['NroExpS'=>$expediente->NroExpS,'idexp'=>$expediente->NroExp]) !!}"><button type="button" class="btn btn-success  pull-right"><i class="fa fa-file-excel-o"></i>
-          Exportar Historial
-        </button></a>
-        
-<div class="row">
-
-  <div class="col-md-12">
-      <div class="card">
-        <div class="card-header p-2">
-          <ul class="nav nav-pills">
-            <li class="nav-item active"><a class="nav-link" href="#activity" data-toggle="tab">Historial Expediente</a></li>
-            
-            <!--<li class="nav-item"><a class="nav-link" href="#settings" data-toggle="tab">Settings</a></li> -->
-          </ul>
-          
-        </div><!-- /.card-header -->
-        <div class="card-body">
-          <div class="tab-content">
-            <div class="active tab-pane" id="activity">
-                @include('projects.tabs.historial')
-            </div>
-            <!-- /.tab-pane -->
-            <div class=" tab-pane" id="timeline">
-
-                @include('projects.tabs.timeline')
-            </div>
-            <!-- /.tab-pane -->
-
-            <div class="tab-pane" id="settings">
-              
-            </div>
-            <!-- /.tab-pane -->
-          </div>
-          <!-- /.tab-content -->
-        </div><!-- /.card-body -->
-      </div>
-      <!-- /.nav-tabs-custom -->
+        <h1 class="muvh-page-title">
+            Expediente N° {{ $expFmt }}
+            @if($expSerie !== '')
+                <span class="muvh-pill blue" style="vertical-align:middle; margin-left:8px; font-size:13px;">
+                    Serie {{ $expSerie }}
+                </span>
+            @endif
+        </h1>
+        <p class="muvh-page-subtitle">Trazabilidad completa de movimientos y dependencias del expediente.</p>
     </div>
-  </div>
-  </section>
+
+    <div class="muvh-header-actions">
+        @if($expediente)
+            <a href="{!! action('HomeController@csvhistorial', ['NroExpS' => $expediente->NroExpS, 'idexp' => $expediente->NroExp]) !!}"
+               class="muvh-btn muvh-btn-success">
+                <i class="fa fa-file-excel-o"></i>
+                <span>Exportar Historial</span>
+            </a>
+        @endif
+        <a href="{!! action('HomeController@show', $projectParams) !!}" class="muvh-btn muvh-btn-secondary">
+            <i class="fa fa-arrow-left"></i>
+            <span>Volver al Proyecto</span>
+        </a>
+    </div>
+</div>
+
+<!-- Expediente Metadata Card -->
+@if($expediente)
+    <div class="muvh-card">
+        <div class="muvh-card-header">
+            <h2 class="muvh-card-title">
+                <i class="fa fa-file-text-o"></i>
+                <span>Datos del Expediente</span>
+            </h2>
+            <span class="muvh-pill neutral tabular-nums">
+                <i class="fa fa-calendar-o"></i>
+                {{ $expediente->NroExpFch ? date('d/m/Y H:i', strtotime($expediente->NroExpFch)) : '—' }}
+            </span>
+        </div>
+        <div class="muvh-card-body">
+            <div class="muvh-meta-list" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+                <div class="muvh-meta-item">
+                    <div class="muvh-meta-label"><i class="fa fa-user-o"></i> Solicitante</div>
+                    <div class="muvh-meta-value">{{ $expediente->NroExpsol ?: '—' }}</div>
+                </div>
+
+                <div class="muvh-meta-item">
+                    <div class="muvh-meta-label"><i class="fa fa-check-square-o"></i> Recibido por</div>
+                    <div class="muvh-meta-value">{{ $expediente->NUsuNombre ?: '—' }}</div>
+                </div>
+
+                <div class="muvh-meta-item">
+                    <div class="muvh-meta-label"><i class="fa fa-tag"></i> Tipo de Expediente</div>
+                    <div class="muvh-meta-value">{{ $expediente->TexCod ? ($expediente->tiposol->TexDes ?? '—') : '—' }}</div>
+                </div>
+
+                <div class="muvh-meta-item full">
+                    <div class="muvh-meta-label"><i class="fa fa-align-left"></i> Solicitud / Concepto</div>
+                    <div class="muvh-meta-value" style="font-weight:500;">{{ $expediente->NroExpCon ?: '—' }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+@else
+    <div class="muvh-card">
+        <div class="muvh-empty-state">
+            <i class="fa fa-folder-open-o"></i>
+            <div style="font-weight:700; color:var(--muvh-text); margin-bottom:4px;">Expediente no encontrado</div>
+            <div>No se encontraron datos de cabecera para este expediente.</div>
+        </div>
+    </div>
+@endif
+
+<!-- Historial & Timeline Tabs -->
+<div class="muvh-card">
+    <ul class="muvh-tabs">
+        <li class="active">
+            <a href="#activity" data-toggle="tab">
+                <i class="fa fa-table"></i>
+                <span>Historial del Expediente</span>
+                <span class="muvh-tab-count tabular-nums">{{ $historialCount }}</span>
+            </a>
+        </li>
+        <li>
+            <a href="#timeline" data-toggle="tab">
+                <i class="fa fa-clock-o"></i>
+                <span>Línea de Tiempo</span>
+            </a>
+        </li>
+    </ul>
+
+    <div class="tab-content">
+        <div class="active tab-pane" id="activity">
+            @include('projects.tabs.historial')
+        </div>
+        <div class="tab-pane" id="timeline" style="padding:20px;">
+            @include('projects.tabs.timeline')
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('javascript')
-<!-- jQuery -->
-
 @stop
